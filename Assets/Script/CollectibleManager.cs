@@ -8,11 +8,7 @@ public class CollectibleManager : MonoBehaviour
     public GameObject nextManagerToActivate;
     public TextMeshProUGUI instructionText;
     public List<string> instructions;
-
-    // --- NEW ---
-    // Assign your Player/Ball object here in the Unity Inspector.
     public BallMovement ballMovement;
-    // --- END NEW ---
 
     private int currentIndex = 0;
 
@@ -51,14 +47,10 @@ public class CollectibleManager : MonoBehaviour
         {
             Debug.Log("All collectibles for this manager collected!");
 
-            // --- MODIFIED ---
-            // If this is the tutorial manager, tell the BallMovement script
-            // to start the main game timer.
             if (ballMovement != null)
             {
                 ballMovement.StartGame();
             }
-            // --- END MODIFIED ---
 
             if (nextManagerToActivate != null)
             {

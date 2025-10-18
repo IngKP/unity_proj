@@ -23,12 +23,7 @@ public class BallMovement : MonoBehaviour
     private float elapsedTime = 0f;
     public TextMeshProUGUI timeText;
     public GameObject restartButton;
-
-    // --- NEW ---
-    // This flag will control when the timer starts.
-    // It's public so other scripts can change it.
     public bool isGameActive = false;
-    // --- END NEW ---
 
     private Rigidbody rb;
     private int score;
@@ -59,7 +54,6 @@ public class BallMovement : MonoBehaviour
             restartButton.SetActive(false);
         }
 
-        // Ensure the timer displays 0 at the start.
         if (timeText != null)
         {
             timeText.text = "Time: 0.00 s";
@@ -91,25 +85,19 @@ public class BallMovement : MonoBehaviour
             }
         }
 
-        // --- MODIFIED ---
-        // Only update the timer if the game is active and hasn't been won.
         if (isGameActive && (winText == null || !winText.gameObject.activeSelf))
         {
             elapsedTime += Time.deltaTime;
             if (timeText != null)
                 timeText.text = "Time: " + elapsedTime.ToString("F2") + " s";
         }
-        // --- END MODIFIED ---
     }
 
-    // --- NEW METHOD ---
-    // A public method that the CollectibleManager can call to start the game.
     public void StartGame()
     {
         isGameActive = true;
-        elapsedTime = 0f; // Reset timer to 0 for a clean start
+        elapsedTime = 0f; 
     }
-    // --- END NEW METHOD ---
 
     public void RepositionBall()
     {
