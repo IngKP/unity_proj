@@ -1,15 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class CollectibleManager : MonoBehaviour
 {
-    public List<GameObject> collectibles; // Assign in Inspector or find in Start()
+    public List<GameObject> collectibles;
+    public GameObject nextManagerToActivate;
+    public TextMeshProUGUI instructionText;
+    public List<string> instructions;
+
+    // --- NEW ---
+    // Assign your Player/Ball object here in the Unity Inspector.
+    public BallMovement ballMovement;
+    // --- END NEW ---
+
     private int currentIndex = 0;
 
     void Start()
     {
-        // Option 1: Assign collectibles in Inspector
-        // Option 2: Automatically find collectibles
         if (collectibles.Count == 0)
         {
             foreach (Transform child in transform)
@@ -18,29 +26,73 @@ public class CollectibleManager : MonoBehaviour
             }
         }
 
-        // Disable all collectibles except the first
         for (int i = 0; i < collectibles.Count; i++)
         {
             collectibles[i].SetActive(i == 0);
         }
+
+        UpdateInstructions();
     }
 
-    // Called by Collectible when collected
     public void OnCollectibleCollected()
     {
-        // Hide current collectible
-        collectibles[currentIndex].SetActive(false);
+        if (currentIndex < collectibles.Count)
+        {
+            collectibles[currentIndex].SetActive(false);
+        }
+
         currentIndex++;
 
-        // Show next collectible if exists
         if (currentIndex < collectibles.Count)
         {
             collectibles[currentIndex].SetActive(true);
         }
         else
         {
-            // All collected, trigger win logic if needed
-            Debug.Log("All collectibles collected!");
+            Debug.Log("All collectibles for this manager collected!");
+
+            // --- MODIFIED ---
+            // If this is the tutorial manager, tell the BallMovement script
+            // to start the main game timer.
+            if (ballMovement != null)
+            {
+                ballMovement.StartGame();
+            }
+            // --- END MODIFIED ---
+
+            if (nextManagerToActivate != null)
+            {
+                nextManagerToActivate.SetActive(true);
+            }
+
+            if (instructionText != null && instructions.Count > 0)
+            {
+                if (instructions.Count > currentIndex)
+                {
+                    instructionText.text = instructions[currentIndex];
+                }
+                Invoke("HideInstructions", 3f);
+            }
+        }
+
+        UpdateInstructions();
+    }
+
+    void UpdateInstructions()
+    {
+        if (instructionText != null && instructions.Count > currentIndex)
+        {
+            instructionText.gameObject.SetActive(true);
+            instructionText.text = instructions[currentIndex];
+        }
+    }
+
+    void HideInstructions()
+    {
+        if (instructionText != null)
+        {
+            instructionText.gameObject.SetActive(false);
         }
     }
 }
+
